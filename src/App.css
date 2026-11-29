@@ -1,69 +1,26 @@
-.container {
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px #00000015
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 30px
+.form-field input {
+  width: 100%;
+  box-sizing: border-box;
 }
 
-label {
-    font-weight: 600
+.form-field input.input-error {
+  border: 1px solid #dc2626;
 }
 
-input {
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 15px
+.form-field input.input-error:focus {
+  outline: 2px solid rgba(220, 38, 38, 0.25);
 }
 
-button {
-    padding: 10px 16px;
-    border: 0;
-    border-radius: 5px;
-    background: #2563eb;
-    color: white;
-    cursor: pointer
-}
-
-.edit {
-    background: #15803d;
-    margin: 4px
-}
-
-.delete {
-    background: #dc2626;
-    margin: 4px
-}
-
-.cancel {
-    background: #64748b
-}
-
-.table-wrapper {
-    overflow-x: auto
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse
-}
-
-th,
-td {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
-    text-align: left
-}
-
-th {
-    background: #f1f5f9
+.error-message {
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
 }

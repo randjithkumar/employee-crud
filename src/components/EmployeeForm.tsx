@@ -1,77 +1,101 @@
-import { useState } from "react";
+
 import type { FormEvent } from "react";
+
 import type {
   Employee,
   EmployeeFormData
 } from "../types/Employee";
 
+import { useEmployeeForm } from "../hooks/useEmployeeForm";
+
+import FormInput from "./FormInput";
+
 interface EmployeeFormProps {
   employee: Employee | null;
+  employees: Employee[];
   onSubmit: (data: EmployeeFormData) => void;
   onCancel: () => void;
 }
 
 export default function EmployeeForm({
   employee,
+  employees,
   onSubmit,
   onCancel
 }: EmployeeFormProps) {
 
-  const [name, setName] = useState(employee?.name ?? "");
-  const [email, setEmail] = useState(employee?.email ?? "");
-  const [department, setDepartment] =
-    useState(employee?.department ?? "");
+  const {
+    values,
+    handleChange,
+    handleBlur,
+    getError,
+    validate,
+    resetForm
+  } = useEmployeeForm(employee, employees);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
+
     event.preventDefault();
 
-    const data = {
-      name: name.trim(),
-      email: email.trim(),
-      department: department.trim()
-    };
-
-    if (!data.name || !data.email || !data.department) {
+    if (!validate()) {
       return;
     }
 
-    onSubmit(data);
+    onSubmit({
+      name: values.name.trim(),
+      email: values.email.trim().toLowerCase(),
+      department: values.department.trim()
+    });
 
-    setName("");
-    setEmail("");
-    setDepartment("");
+    resetForm();
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
 
-      <label htmlFor="name">Employee Name</label>
-      <input
-        id="name"
-        value={name}
-        onChange={e => setName(e.target.value)}
+      <FormInput
+        label="Employee Name"
+        name="name"
+        value={values.name}
+        error={getError("name")}
         required
+        onChange={value =>
+          handleChange("name", value)
+        }
+        onBlur={() => handleBlur("name")}
       />
 
-      <label htmlFor="email">Email</label>
-      <input
-        id="email"
+      <FormInput
+        label="Email"
+        name="email"
         type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
+        value={values.email}
+        error={getError("email")}
         required
+        onChange={value =>
+          handleChange("email", value)
+        }
+        onBlur={() => handleBlur("email")}
       />
 
-      <label htmlFor="department">Department</label>
-      <input
-        id="department"
-        value={department}
-        onChange={e => setDepartment(e.target.value)}
+      <FormInput
+        label="Department"
+        name="department"
+        value={values.department}
+        error={getError("department")}
         required
+        onChange={value =>
+          handleChange("department", value)
+        }
+        onBlur={() => handleBlur("department")}
       />
 
       <button type="submit">
-        {employee ? "Update Employee" : "Add Employee"}
+        {employee
+          ? "Update Employee"
+          : "Add Employee"}
       </button>
 
       {employee && (

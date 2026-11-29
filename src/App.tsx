@@ -8,7 +8,6 @@ import type {
 
 import EmployeeForm from "./components/EmployeeForm";
 import EmployeeTable from "./components/EmployeeTable";
-
 import { useEmployees } from "./hooks/useEmployees";
 
 import "./App.css";
@@ -28,11 +27,8 @@ export default function App() {
   function handleSubmit(data: EmployeeFormData) {
 
     if (editingEmployee) {
-
       updateEmployee(editingEmployee.id, data);
-
     } else {
-
       addEmployee(data);
     }
 
@@ -68,6 +64,7 @@ export default function App() {
       <EmployeeForm
         key={editingEmployee?.id ?? "new"}
         employee={editingEmployee}
+        employees={employees}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />
