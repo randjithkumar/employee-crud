@@ -10,7 +10,7 @@ const STORAGE_KEY = "employees";
 
 export function useEmployees() {
 
-  // Initialize state from Local Storage (Lazy State Initialization)
+  // Initialize state from Local Storage (Lazy state initialization)
   const [employees, setEmployees] =
     useState<Employee[]>(() => {
       try {
@@ -41,6 +41,7 @@ export function useEmployees() {
       ...data
     };
 
+    // Immutable state updates
     setEmployees(previous => [
       ...previous,
       newEmployee

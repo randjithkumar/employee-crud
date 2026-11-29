@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import type {
   Employee,
@@ -9,56 +9,31 @@ import type {
 import EmployeeForm from "./components/EmployeeForm";
 import EmployeeTable from "./components/EmployeeTable";
 
+import { useEmployees } from "./hooks/useEmployees";
+
 import "./App.css";
 
 export default function App() {
 
-  const [employees, setEmployees] =
-    useState<Employee[]>(() => {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem("employees") ?? "[]"
-        );
-
-        return Array.isArray(saved) ? saved : [];
-      } catch {
-        return [];
-      }
-    });
+  const {
+    employees,
+    addEmployee,
+    updateEmployee,
+    deleteEmployee
+  } = useEmployees();
 
   const [editingEmployee, setEditingEmployee] =
     useState<Employee | null>(null);
-
-  useEffect(() => {
-    localStorage.setItem(
-      "employees",
-      JSON.stringify(employees)
-    );
-  }, [employees]);
 
   function handleSubmit(data: EmployeeFormData) {
 
     if (editingEmployee) {
 
-      setEmployees(previous =>
-        previous.map(employee =>
-          employee.id === editingEmployee.id
-            ? { ...employee, ...data }
-            : employee
-        )
-      );
+      updateEmployee(editingEmployee.id, data);
 
     } else {
 
-      const newEmployee: Employee = {
-        id: crypto.randomUUID(),
-        ...data
-      };
-
-      setEmployees(previous => [
-        ...previous,
-        newEmployee
-      ]);
+      addEmployee(data);
     }
 
     setEditingEmployee(null);
@@ -74,9 +49,7 @@ export default function App() {
       return;
     }
 
-    setEmployees(previous =>
-      previous.filter(employee => employee.id !== id)
-    );
+    deleteEmployee(id);
 
     if (editingEmployee?.id === id) {
       setEditingEmployee(null);
