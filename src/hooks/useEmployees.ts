@@ -1,162 +1,125 @@
 
-import {
-  useState,
-  useEffect,
-  useCallback
-} from "react";
+import { useCallback } from "react";
 
 import type {
-  Employee,
   EmployeeFormData
 } from "../types/Employee";
 
-import { employeeApi } from "../api/employeeApi";
+import {
+  useAppDispatch,
+  useAppSelector
+} from "../store/hooks";
 
-function getErrorMessage(error: unknown): string {
+import {
+  fetchEmployees,
+  createEmployee,
+  updateEmployee as updateEmployeeAction,
+  deleteEmployee as deleteEmployeeAction
+} from "../store/employeeSlice";
+
+import { ApiError } from "../api/employeeApi";
+
+function convertError(error: unknown): Error {
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number" &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+
+    const apiError = error as {
+      status: number;
+      message: string;
+      errors?: Record<string, string>;
+    };
+
+    return new ApiError(
+      apiError.status,
+      apiError.message,
+      apiError.errors
+    );
+  }
 
   return error instanceof Error
-    ? error.message
-    : "An unexpected error occurred";
+    ? error
+    : new Error("Unexpected request error");
 }
 
 export function useEmployees() {
 
-  const [employees, setEmployees] =
-    useState<Employee[]>([]);
+  const dispatch = useAppDispatch();
 
-  const [loading, setLoading] = useState(true);
-
-  const [saving, setSaving] = useState(false);
-
-  const [error, setError] =
-    useState<string | null>(null);
-
-  // READ ALL
-  const loadEmployees = useCallback(
-    async (signal?: AbortSignal) => {
-
-      setLoading(true);
-      setError(null);
-
-      try {
-
-        const data = await employeeApi.getAll(signal);
-
-        if (!signal?.aborted) {
-          setEmployees(data);
-        }
-
-      } catch (error) {
-
-        if (!signal?.aborted) {
-          setError(getErrorMessage(error));
-        }
-
-      } finally {
-
-        if (!signal?.aborted) {
-          setLoading(false);
-        }
-      }
-    },
-    []
+  const employees = useAppSelector(
+    state => state.employees.employees
   );
 
-  // Load records on component mount
-  useEffect(() => {
+  const loading = useAppSelector(
+    state => state.employees.loading
+  );
 
-    const controller = new AbortController();
+  const saving = useAppSelector(
+    state => state.employees.saving
+  );
 
-    void loadEmployees(controller.signal);
+  const error = useAppSelector(
+    state => state.employees.error
+  );
 
-    return () => controller.abort();
+  const loadEmployees = useCallback(() => {
 
-  }, [loadEmployees]);
+    return dispatch(fetchEmployees());
 
-  // CREATE
+  }, [dispatch]);
+
   async function addEmployee(
     data: EmployeeFormData
   ): Promise<void> {
 
-    setSaving(true);
-    setError(null);
-
     try {
 
-      const employee = await employeeApi.create(data);
-
-      setEmployees(previous => [
-        ...previous,
-        employee
-      ]);
+      await dispatch(
+        createEmployee(data)
+      ).unwrap();
 
     } catch (error) {
 
-      setError(getErrorMessage(error));
-      throw error;
-
-    } finally {
-
-      setSaving(false);
+      throw convertError(error);
     }
   }
 
-  // UPDATE
   async function updateEmployee(
     id: string,
     data: EmployeeFormData
   ): Promise<void> {
 
-    setSaving(true);
-    setError(null);
-
     try {
 
-      const updated = await employeeApi.update(id, data);
-
-      setEmployees(previous =>
-        previous.map(employee =>
-          employee.id === id
-            ? updated
-            : employee
-        )
-      );
+      await dispatch(
+        updateEmployeeAction({ id, data })
+      ).unwrap();
 
     } catch (error) {
 
-      setError(getErrorMessage(error));
-      throw error;
-
-    } finally {
-
-      setSaving(false);
+      throw convertError(error);
     }
   }
 
-  // DELETE
   async function deleteEmployee(
     id: string
   ): Promise<void> {
 
-    setSaving(true);
-    setError(null);
-
     try {
 
-      await employeeApi.remove(id);
-
-      setEmployees(previous =>
-        previous.filter(employee => employee.id !== id)
-      );
+      await dispatch(
+        deleteEmployeeAction(id)
+      ).unwrap();
 
     } catch (error) {
 
-      setError(getErrorMessage(error));
-      throw error;
-
-    } finally {
-
-      setSaving(false);
+      throw convertError(error);
     }
   }
 

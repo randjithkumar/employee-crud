@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import type {
   Employee,
@@ -8,11 +8,17 @@ import type {
 
 import EmployeeForm from "./components/EmployeeForm";
 import EmployeeTable from "./components/EmployeeTable";
+import EmployeeSummary from "./components/EmployeeSummary";
+import ThemeToggle from "./components/ThemeToggle";
+
 import { useEmployees } from "./hooks/useEmployees";
+import { useTheme } from "./context/ThemeContext";
 
 import "./App.css";
 
 export default function App() {
+
+  const { theme } = useTheme();
 
   const {
     employees,
@@ -31,6 +37,17 @@ export default function App() {
   const [success, setSuccess] =
     useState<string | null>(null);
 
+  // Load initial employee data
+  useEffect(() => {
+
+    const request = loadEmployees();
+
+    return () => {
+      request.abort();
+    };
+
+  }, [loadEmployees]);
+
   async function handleSubmit(
     data: EmployeeFormData
   ): Promise<void> {
@@ -39,7 +56,10 @@ export default function App() {
 
     if (editingEmployee) {
 
-      await updateEmployee(editingEmployee.id, data);
+      await updateEmployee(
+        editingEmployee.id,
+        data
+      );
 
       setSuccess("Employee updated successfully");
 
@@ -61,7 +81,7 @@ export default function App() {
 
   async function handleDelete(id: string) {
 
-    if (saving || loading) {
+    if (loading || saving) {
       return;
     }
 
@@ -83,7 +103,7 @@ export default function App() {
 
     } catch {
 
-      // The custom hook exposes the error.
+      // Error is maintained in Redux Store.
     }
   }
 
@@ -93,54 +113,62 @@ export default function App() {
   }
 
   return (
-    <main className="container">
+    <div className={`app-shell ${theme}`}>
 
-      <h1>Employee Management</h1>
+      <main className="container">
 
-      {error && (
+        <header className="app-header">
 
-        <div className="api-error" role="alert">
+          <h1>Employee Management</h1>
 
-          <p>{error}</p>
+          <ThemeToggle />
 
-          <button
-            disabled={loading || saving}
-            onClick={() => {
-              setSuccess(null);
-              void loadEmployees();
-            }}
-          >
-            Reload Employees
-          </button>
+        </header>
 
-        </div>
-      )}
+        <EmployeeSummary />
 
-      {success && !error && (
+        {error && (
 
-        <div className="api-success" role="status">
-          {success}
-        </div>
+          <div className="api-error" role="alert">
 
-      )}
+            <p>{error}</p>
 
-      <EmployeeForm
-        key={editingEmployee?.id ?? "new"}
-        employee={editingEmployee}
-        employees={employees}
-        saving={saving || loading}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-      />
+            <button
+              disabled={loading || saving}
+              onClick={() => {
+                setSuccess(null);
+                void loadEmployees();
+              }}
+            >
+              Reload Employees
+            </button>
 
-      <EmployeeTable
-        employees={employees}
-        loading={loading}
-        saving={saving}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
+          </div>
+        )}
 
-    </main>
+        {success && !error && (
+
+          <div className="api-success" role="status">
+            {success}
+          </div>
+        )}
+
+        <EmployeeForm
+          key={editingEmployee?.id ?? "new"}
+          employee={editingEmployee}
+          employees={employees}
+          saving={saving || loading}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+
+        <EmployeeTable
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+
+      </main>
+
+    </div>
   );
 }

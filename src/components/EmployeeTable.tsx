@@ -1,22 +1,31 @@
 
 import type { Employee } from "../types/Employee";
+
+import { useAppSelector } from "../store/hooks";
+
 import EmployeeRow from "./EmployeeRow";
 
 interface EmployeeTableProps {
-  employees: Employee[];
-  loading: boolean;
-  saving: boolean;
   onEdit: (employee: Employee) => void;
   onDelete: (id: string) => void;
 }
 
 export default function EmployeeTable({
-  employees,
-  loading,
-  saving,
   onEdit,
   onDelete
 }: EmployeeTableProps) {
+
+  const employees = useAppSelector(
+    state => state.employees.employees
+  );
+
+  const loading = useAppSelector(
+    state => state.employees.loading
+  );
+
+  const saving = useAppSelector(
+    state => state.employees.saving
+  );
 
   if (loading) {
 
