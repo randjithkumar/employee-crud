@@ -1,174 +1,60 @@
 
-import { useState, useEffect } from "react";
+import {
+  Routes,
+  Route
+} from "react-router-dom";
 
-import type {
-  Employee,
-  EmployeeFormData
-} from "./types/Employee";
+import MainLayout from "./layouts/MainLayout";
 
-import EmployeeForm from "./components/EmployeeForm";
-import EmployeeTable from "./components/EmployeeTable";
-import EmployeeSummary from "./components/EmployeeSummary";
-import ThemeToggle from "./components/ThemeToggle";
+import DashboardPage from "./pages/DashboardPage";
 
-import { useEmployees } from "./hooks/useEmployees";
-import { useTheme } from "./context/ThemeContext";
+import EmployeeListPage from "./pages/EmployeeListPage";
+
+import EmployeeCreatePage from "./pages/EmployeeCreatePage";
+
+import EmployeeEditPage from "./pages/EmployeeEditPage";
+
+import NotFoundPage from "./pages/NotFoundPage";
 
 import "./App.css";
 
 export default function App() {
 
-  const { theme } = useTheme();
-
-  const {
-    employees,
-    loading,
-    saving,
-    error,
-    loadEmployees,
-    addEmployee,
-    updateEmployee,
-    deleteEmployee
-  } = useEmployees();
-
-  const [editingEmployee, setEditingEmployee] =
-    useState<Employee | null>(null);
-
-  const [success, setSuccess] =
-    useState<string | null>(null);
-
-  // Load initial employee data
-  useEffect(() => {
-
-    const request = loadEmployees();
-
-    return () => {
-      request.abort();
-    };
-
-  }, [loadEmployees]);
-
-  async function handleSubmit(
-    data: EmployeeFormData
-  ): Promise<void> {
-
-    setSuccess(null);
-
-    if (editingEmployee) {
-
-      await updateEmployee(
-        editingEmployee.id,
-        data
-      );
-
-      setSuccess("Employee updated successfully");
-
-    } else {
-
-      await addEmployee(data);
-
-      setSuccess("Employee created successfully");
-    }
-
-    setEditingEmployee(null);
-  }
-
-  function handleEdit(employee: Employee) {
-
-    setSuccess(null);
-    setEditingEmployee(employee);
-  }
-
-  async function handleDelete(id: string) {
-
-    if (loading || saving) {
-      return;
-    }
-
-    if (!window.confirm("Delete this employee?")) {
-      return;
-    }
-
-    setSuccess(null);
-
-    try {
-
-      await deleteEmployee(id);
-
-      if (editingEmployee?.id === id) {
-        setEditingEmployee(null);
-      }
-
-      setSuccess("Employee deleted successfully");
-
-    } catch {
-
-      // Error is maintained in Redux Store.
-    }
-  }
-
-  function handleCancel() {
-
-    setEditingEmployee(null);
-  }
-
   return (
-    <div className={`app-shell ${theme}`}>
+    <Routes>
 
-      <main className="container">
+      <Route
+        path="/"
+        element={<MainLayout />}
+      >
 
-        <header className="app-header">
-
-          <h1>Employee Management</h1>
-
-          <ThemeToggle />
-
-        </header>
-
-        <EmployeeSummary />
-
-        {error && (
-
-          <div className="api-error" role="alert">
-
-            <p>{error}</p>
-
-            <button
-              disabled={loading || saving}
-              onClick={() => {
-                setSuccess(null);
-                void loadEmployees();
-              }}
-            >
-              Reload Employees
-            </button>
-
-          </div>
-        )}
-
-        {success && !error && (
-
-          <div className="api-success" role="status">
-            {success}
-          </div>
-        )}
-
-        <EmployeeForm
-          key={editingEmployee?.id ?? "new"}
-          employee={editingEmployee}
-          employees={employees}
-          saving={saving || loading}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
+        <Route
+          index
+          element={<DashboardPage />}
         />
 
-        <EmployeeTable
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+        <Route
+          path="employees"
+          element={<EmployeeListPage />}
         />
 
-      </main>
+        <Route
+          path="employees/new"
+          element={<EmployeeCreatePage />}
+        />
 
-    </div>
+        <Route
+          path="employees/:id/edit"
+          element={<EmployeeEditPage />}
+        />
+
+        <Route
+          path="*"
+          element={<NotFoundPage />}
+        />
+
+      </Route>
+
+    </Routes>
   );
 }
