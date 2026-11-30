@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import type { FormEvent } from "react";
 
 import type {
@@ -7,22 +8,29 @@ import type {
 } from "../types/Employee";
 
 import { useEmployeeForm } from "../hooks/useEmployeeForm";
+import { ApiError } from "../api/employeeApi";
 
 import FormInput from "./FormInput";
 
 interface EmployeeFormProps {
+
   employee: Employee | null;
   employees: Employee[];
-  onSubmit: (data: EmployeeFormData) => void;
+  saving: boolean;
+  onSubmit: (data: EmployeeFormData) => Promise<void>;
   onCancel: () => void;
 }
 
 export default function EmployeeForm({
   employee,
   employees,
+  saving,
   onSubmit,
   onCancel
 }: EmployeeFormProps) {
+
+  const [serverErrors, setServerErrors] =
+    useState<Record<string, string>>({});
 
   const {
     values,
@@ -33,80 +41,127 @@ export default function EmployeeForm({
     resetForm
   } = useEmployeeForm(employee, employees);
 
-  function handleSubmit(
+  function changeField(
+    field: keyof EmployeeFormData,
+    value: string
+  ) {
+
+    handleChange(field, value);
+
+    setServerErrors(previous => {
+
+      const updated = { ...previous };
+      delete updated[field];
+
+      return updated;
+    });
+  }
+
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
 
     event.preventDefault();
 
-    if (!validate()) {
+    if (saving || !validate()) {
       return;
     }
 
-    onSubmit({
-      name: values.name.trim(),
-      email: values.email.trim().toLowerCase(),
-      department: values.department.trim()
-    });
+    setServerErrors({});
 
-    resetForm();
+    try {
+
+      await onSubmit({
+        name: values.name.trim(),
+        email: values.email.trim().toLowerCase(),
+        department: values.department.trim()
+      });
+
+      resetForm();
+
+    } catch (error) {
+
+      if (error instanceof ApiError) {
+
+        if (error.errors) {
+          setServerErrors(error.errors);
+        } else if (
+          error.status === 409 &&
+          error.message === "Email already exists"
+        ) {
+          setServerErrors({
+            email: error.message
+          });
+        }
+      }
+
+      // Keep entered values when submission fails.
+      // App displays the general API error.
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate>
 
-      <FormInput
-        label="Employee Name"
-        name="name"
-        value={values.name}
-        error={getError("name")}
-        required
-        onChange={value =>
-          handleChange("name", value)
-        }
-        onBlur={() => handleBlur("name")}
-      />
+      <fieldset disabled={saving}>
 
-      <FormInput
-        label="Email"
-        name="email"
-        type="email"
-        value={values.email}
-        error={getError("email")}
-        required
-        onChange={value =>
-          handleChange("email", value)
-        }
-        onBlur={() => handleBlur("email")}
-      />
+        <FormInput
+          label="Employee Name"
+          name="name"
+          value={values.name}
+          error={getError("name") ?? serverErrors.name}
+          required
+          onChange={value => changeField("name", value)}
+          onBlur={() => handleBlur("name")}
+        />
 
-      <FormInput
-        label="Department"
-        name="department"
-        value={values.department}
-        error={getError("department")}
-        required
-        onChange={value =>
-          handleChange("department", value)
-        }
-        onBlur={() => handleBlur("department")}
-      />
+        <FormInput
+          label="Email"
+          name="email"
+          type="email"
+          value={values.email}
+          error={getError("email") ?? serverErrors.email}
+          required
+          onChange={value => changeField("email", value)}
+          onBlur={() => handleBlur("email")}
+        />
 
-      <button type="submit">
-        {employee
-          ? "Update Employee"
-          : "Add Employee"}
-      </button>
+        <FormInput
+          label="Department"
+          name="department"
+          value={values.department}
+          error={
+            getError("department") ??
+            serverErrors.department
+          }
+          required
+          onChange={value =>
+            changeField("department", value)
+          }
+          onBlur={() => handleBlur("department")}
+        />
 
-      {employee && (
-        <button
-          type="button"
-          className="cancel"
-          onClick={onCancel}
-        >
-          Cancel
+        <button type="submit" disabled={saving}>
+
+          {saving
+            ? "Please wait..."
+            : employee
+              ? "Update Employee"
+              : "Add Employee"}
+
         </button>
-      )}
+
+        {employee && (
+          <button
+            type="button"
+            className="cancel"
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+        )}
+
+      </fieldset>
 
     </form>
   );

@@ -4,22 +4,38 @@ import EmployeeRow from "./EmployeeRow";
 
 interface EmployeeTableProps {
   employees: Employee[];
+  loading: boolean;
+  saving: boolean;
   onEdit: (employee: Employee) => void;
   onDelete: (id: string) => void;
 }
 
 export default function EmployeeTable({
   employees,
+  loading,
+  saving,
   onEdit,
   onDelete
 }: EmployeeTableProps) {
 
+  if (loading) {
+
+    return (
+      <p role="status" className="loading-message">
+        Loading employees...
+      </p>
+    );
+  }
+
   return (
     <>
+
       <h2>Employee List ({employees.length})</h2>
 
       <div className="table-wrapper">
+
         <table>
+
           <thead>
             <tr>
               <th>Name</th>
@@ -30,25 +46,35 @@ export default function EmployeeTable({
           </thead>
 
           <tbody>
+
             {employees.map(employee => (
+
               <EmployeeRow
                 key={employee.id}
                 employee={employee}
+                disabled={saving}
                 onEdit={onEdit}
                 onDelete={onDelete}
               />
+
             ))}
 
             {employees.length === 0 && (
+
               <tr>
                 <td colSpan={4}>
                   No employees found.
                 </td>
               </tr>
+
             )}
+
           </tbody>
+
         </table>
+
       </div>
+
     </>
   );
 }

@@ -16,6 +16,10 @@ export default function App() {
 
   const {
     employees,
+    loading,
+    saving,
+    error,
+    loadEmployees,
     addEmployee,
     updateEmployee,
     deleteEmployee
@@ -24,35 +28,67 @@ export default function App() {
   const [editingEmployee, setEditingEmployee] =
     useState<Employee | null>(null);
 
-  function handleSubmit(data: EmployeeFormData) {
+  const [success, setSuccess] =
+    useState<string | null>(null);
+
+  async function handleSubmit(
+    data: EmployeeFormData
+  ): Promise<void> {
+
+    setSuccess(null);
 
     if (editingEmployee) {
-      updateEmployee(editingEmployee.id, data);
+
+      await updateEmployee(editingEmployee.id, data);
+
+      setSuccess("Employee updated successfully");
+
     } else {
-      addEmployee(data);
+
+      await addEmployee(data);
+
+      setSuccess("Employee created successfully");
     }
 
     setEditingEmployee(null);
   }
 
   function handleEdit(employee: Employee) {
+
+    setSuccess(null);
     setEditingEmployee(employee);
   }
 
-  function handleDelete(id: string) {
+  async function handleDelete(id: string) {
+
+    if (saving || loading) {
+      return;
+    }
 
     if (!window.confirm("Delete this employee?")) {
       return;
     }
 
-    deleteEmployee(id);
+    setSuccess(null);
 
-    if (editingEmployee?.id === id) {
-      setEditingEmployee(null);
+    try {
+
+      await deleteEmployee(id);
+
+      if (editingEmployee?.id === id) {
+        setEditingEmployee(null);
+      }
+
+      setSuccess("Employee deleted successfully");
+
+    } catch {
+
+      // The custom hook exposes the error.
     }
   }
 
   function handleCancel() {
+
     setEditingEmployee(null);
   }
 
@@ -61,16 +97,46 @@ export default function App() {
 
       <h1>Employee Management</h1>
 
+      {error && (
+
+        <div className="api-error" role="alert">
+
+          <p>{error}</p>
+
+          <button
+            disabled={loading || saving}
+            onClick={() => {
+              setSuccess(null);
+              void loadEmployees();
+            }}
+          >
+            Reload Employees
+          </button>
+
+        </div>
+      )}
+
+      {success && !error && (
+
+        <div className="api-success" role="status">
+          {success}
+        </div>
+
+      )}
+
       <EmployeeForm
         key={editingEmployee?.id ?? "new"}
         employee={editingEmployee}
         employees={employees}
+        saving={saving || loading}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />
 
       <EmployeeTable
         employees={employees}
+        loading={loading}
+        saving={saving}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
