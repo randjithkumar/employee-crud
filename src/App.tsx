@@ -8,7 +8,7 @@ import MainLayout from "./layouts/MainLayout";
 
 import DashboardPage from "./pages/DashboardPage";
 
-import EmployeeListPage from "./pages/EmployeeListPage";
+import EmployeeListPage  from './pages/EmployeeListPage';
 
 import EmployeeCreatePage from "./pages/EmployeeCreatePage";
 
