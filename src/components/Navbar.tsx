@@ -1,9 +1,22 @@
 
 import { NavLink } from "react-router-dom";
 
+import { useAuth } from "../auth/AuthContext";
+
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
+
+  const {
+    username,
+    hasRole,
+    logout
+  } = useAuth();
+
+  const isAdmin = hasRole("ADMIN");
+
+  const canRead =
+    isAdmin || hasRole("VIEWER");
 
   return (
     <header className="navbar">
@@ -17,21 +30,62 @@ export default function Navbar() {
         aria-label="Main navigation"
       >
 
-        <NavLink to="/" end>
-          Dashboard
-        </NavLink>
+        {canRead && (
 
-        <NavLink to="/employees" end>
-          Employees
-        </NavLink>
+          <>
 
-        <NavLink to="/employees/new">
-          Add Employee
-        </NavLink>
+            <NavLink to="/" end>
+              Dashboard
+            </NavLink>
+
+            <NavLink to="/employees" end>
+              Employees
+            </NavLink>
+
+          </>
+        )}
+
+        {isAdmin && (
+
+          <NavLink to="/employees/new">
+            Add Employee
+          </NavLink>
+        )}
 
       </nav>
 
-      <ThemeToggle />
+      <div className="user-menu">
+
+        <span>{username}</span>
+
+        <span className="user-role">
+
+          {isAdmin
+            ? "ADMIN"
+            : hasRole("VIEWER")
+              ? "VIEWER"
+              : "NO ACCESS"}
+
+        </span>
+
+        <ThemeToggle />
+
+        <button
+          type="button"
+          onClick={() => {
+
+            void logout().catch(() => {
+
+              window.alert(
+                "Logout failed. Please retry."
+              );
+            });
+          }}
+        >
+          Logout
+        </button>
+
+      </div>
 
     </header>
   );

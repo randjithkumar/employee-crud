@@ -151,6 +151,16 @@ const employeeSlice = createSlice({
 
     clearError(state) {
       state.error = null;
+    },
+
+    resetEmployees() {
+
+      return {
+        employees: [],
+        loading: true,
+        saving: false,
+        error: null
+      };
     }
   },
 
@@ -285,6 +295,6 @@ const employeeSlice = createSlice({
   }
 });
 
-export const { clearError } = employeeSlice.actions;
+export const { clearError, resetEmployees } = employeeSlice.actions;
 
 export default employeeSlice.reducer;

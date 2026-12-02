@@ -1,3 +1,24 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()] });
+
+import { visualizer } from
+  "rollup-plugin-visualizer";
+
+export default defineConfig({
+
+  plugins: [
+
+    react(),
+
+    visualizer({
+      filename: "bundle-stats.html",
+      template: "treemap",
+      gzipSize: true,
+      brotliSize: true,
+      open: false,
+    }),
+
+  ],
+
+});

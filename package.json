@@ -10,6 +10,7 @@
     },
     "dependencies": {
         "@reduxjs/toolkit": "^2.16.0",
+        "keycloak-js": "^26.2.5",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
         "react-redux": "^9.3.1",
@@ -19,6 +20,7 @@
         "@types/react": "^19.0.0",
         "@types/react-dom": "^19.0.0",
         "@vitejs/plugin-react": "^4.4.1",
+        "rollup-plugin-visualizer": "^7.3.0",
         "typescript": "~5.8.3",
         "vite": "^6.4.0"
     }

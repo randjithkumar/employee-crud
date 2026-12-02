@@ -3,7 +3,16 @@ import { Link } from "react-router-dom";
 
 import EmployeeSummary from "../components/EmployeeSummary";
 
+import DepartmentBreakdown from "../components/DepartmentBreakdown";
+
+import { useAuth } from "../auth/AuthContext";
+
+
+
 export default function DashboardPage() {
+
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("ADMIN");
 
   return (
     <section>
@@ -16,6 +25,8 @@ export default function DashboardPage() {
 
       <EmployeeSummary />
 
+      <DepartmentBreakdown />
+
       <div className="dashboard-actions">
 
         <Link
@@ -25,12 +36,14 @@ export default function DashboardPage() {
           View Employees
         </Link>
 
-        <Link
+        {isAdmin && (
+          <Link
           to="/employees/new"
           className="route-button"
         >
           Add Employee
         </Link>
+        )}
 
       </div>
 

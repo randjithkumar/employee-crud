@@ -5,13 +5,26 @@ import { Outlet } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 
+import { useAuth } from "../auth/AuthContext";
+
 import { useTheme } from "../context/ThemeContext";
 
 import { useEmployees } from "../hooks/useEmployees";
 
+import { Suspense } from "react";
+
+import PageLoader from "../components/PageLoader";
+
+import ErrorBoundary from "../components/ErrorBoundary";
+
 export default function MainLayout() {
 
   const { theme } = useTheme();
+
+  const { hasRole } = useAuth();
+
+  const canRead =
+    hasRole("ADMIN") || hasRole("VIEWER");
 
   const {
     error,
@@ -22,22 +35,25 @@ export default function MainLayout() {
 
   useEffect(() => {
 
+    if (!canRead) return;
+
     const request = loadEmployees();
 
     return () => {
       request.abort();
     };
 
-  }, [loadEmployees]);
+  }, [canRead, loadEmployees]);
 
   return (
+
     <div className={`app-shell ${theme}`}>
 
       <Navbar />
 
       <main className="container">
 
-        {error && (
+        {canRead && error && (
 
           <div className="api-error" role="alert">
 
@@ -55,7 +71,15 @@ export default function MainLayout() {
           </div>
         )}
 
-        <Outlet />
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <PageLoader message="Loading page..." />
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
 
       </main>
 

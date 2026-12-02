@@ -107,7 +107,7 @@ export function useEmployees() {
     }
   }
 
-  async function deleteEmployee(
+  /*async function deleteEmployee(
     id: string
   ): Promise<void> {
 
@@ -121,7 +121,14 @@ export function useEmployees() {
 
       throw convertError(error);
     }
-  }
+  }*/
+
+  const deleteEmployee = useCallback(
+    async (id: string) => {
+      await dispatch(deleteEmployeeAction(id)).unwrap();
+    },
+    [dispatch]
+  );
 
   function getEmployeeById(id: string) {
 

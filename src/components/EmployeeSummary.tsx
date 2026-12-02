@@ -1,6 +1,10 @@
 
 import { useAppSelector } from "../store/hooks";
 
+import {
+  selectEmployeeStatistics,
+} from "../store/employeeSelectors";
+
 export default function EmployeeSummary() {
 
   const employees = useAppSelector(
@@ -11,13 +15,15 @@ export default function EmployeeSummary() {
     state => state.employees.loading
   );
 
-  const totalEmployees = employees.length;
+  // const totalEmployees = employees.length;
 
-  const totalDepartments = new Set(
-    employees.map(employee =>
-      employee.department.trim().toLowerCase()
-    )
-  ).size;
+  const { totalEmployees, totalDepartments } = useAppSelector(selectEmployeeStatistics);
+
+  // const totalDepartments = new Set(
+  //   employees.map(employee =>
+  //     employee.department.trim().toLowerCase()
+  //   )
+  // ).size;
 
   return (
     <section className="employee-summary">
